@@ -1,0 +1,1370 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>اختبار شبكات الحاسب — 66 سؤال بدون تكرار</title>
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.9.3/dist/confetti.browser.min.js"></script>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&family=Inter:wght@400;500;600;700&display=swap');
+    body {
+      font-family: 'Cairo', 'Inter', system-ui, -apple-system, sans-serif;
+    }
+    .ltr-block {
+      direction: ltr;
+      text-align: left;
+      font-family: 'Inter', system-ui, -apple-system, sans-serif;
+    }
+    .option-btn {
+      transition: all 0.16s ease;
+    }
+    .option-btn:hover:not(:disabled) {
+      transform: translateY(-1px);
+    }
+    .q-dot {
+      transition: all 0.15s ease;
+    }
+  </style>
+</head>
+<body class="bg-slate-50 text-slate-900 min-h-screen flex flex-col">
+
+  <!-- Top Header -->
+  <header class="bg-white border-b border-slate-200 sticky top-0 z-30">
+    <div class="max-w-5xl mx-auto px-4 py-3 flex flex-wrap items-center justify-between gap-3">
+      <div class="flex items-center gap-3">
+        <div class="w-10 h-10 rounded-xl bg-indigo-600 text-white flex items-center justify-center font-bold text-lg shadow-sm">
+          CN
+        </div>
+        <div>
+          <h1 class="text-base sm:text-lg font-extrabold text-slate-900 leading-tight">اختبار شبكات الحاسب (الفاينل)</h1>
+          <p class="text-xs text-slate-500">66 سؤال اختيار من متعدد من جميع الملفات بدون تكرار</p>
+        </div>
+      </div>
+
+      <div class="flex items-center gap-2 text-xs sm:text-sm">
+        <div class="bg-emerald-50 text-emerald-700 border border-emerald-200 px-3 py-1.5 rounded-lg font-bold">
+          صح: <span id="stat-correct">0</span>
+        </div>
+        <div class="bg-rose-50 text-rose-700 border border-rose-200 px-3 py-1.5 rounded-lg font-bold">
+          خطأ: <span id="stat-wrong">0</span>
+        </div>
+        <button id="btn-toggle-grid" class="bg-slate-100 hover:bg-slate-200 text-slate-700 px-3 py-1.5 rounded-lg font-semibold border border-slate-200 transition">
+          الأسئلة (<span id="stat-progress">0/66</span>)
+        </button>
+      </div>
+    </div>
+
+    <!-- Progress Bar -->
+    <div class="w-full h-1.5 bg-slate-100">
+      <div id="progress-bar" class="h-full bg-indigo-600 transition-all duration-300" style="width: 0%;"></div>
+    </div>
+  </header>
+
+  <!-- Main Container -->
+  <main class="flex-1 max-w-5xl w-full mx-auto px-4 py-5 space-y-5">
+
+    <!-- Filter & Mode Bar -->
+    <section class="bg-white rounded-2xl border border-slate-200 p-4 shadow-sm space-y-3">
+      <div class="flex flex-wrap items-center justify-between gap-3">
+        <!-- Source Filter Tabs -->
+        <div class="flex flex-wrap items-center gap-1.5" id="section-tabs">
+          <button data-section="all" class="tab-btn active px-3 py-1.5 rounded-lg text-xs sm:text-sm font-bold bg-indigo-600 text-white">
+            الكل (<span id="count-all">66</span>)
+          </button>
+          <button data-section="exam" class="tab-btn px-3 py-1.5 rounded-lg text-xs sm:text-sm font-semibold bg-slate-100 text-slate-700 hover:bg-slate-200">
+            أسئلة السنوات السابقة (<span id="count-exam">41</span>)
+          </button>
+          <button data-section="extra" class="tab-btn px-3 py-1.5 rounded-lg text-xs sm:text-sm font-semibold bg-slate-100 text-slate-700 hover:bg-slate-200">
+            الأسئلة الإضافية الاختيارية (<span id="count-extra">25</span>)
+          </button>
+          <button data-section="mistakes" class="tab-btn px-3 py-1.5 rounded-lg text-xs sm:text-sm font-semibold bg-rose-50 text-rose-700 hover:bg-rose-100 border border-rose-200">
+            أخطائي (<span id="count-mistakes">0</span>)
+          </button>
+        </div>
+
+        <!-- Chapter Selector -->
+        <select id="chapter-filter" class="bg-slate-50 border border-slate-300 text-slate-800 text-xs sm:text-sm rounded-lg px-3 py-1.5 font-semibold focus:outline-none focus:ring-2 focus:ring-indigo-500">
+          <option value="all">جميع الفصول والمواضيع</option>
+          <option value="Ch 1: Introduction">Ch 1: Introduction</option>
+          <option value="Ch 2: Application Layer">Ch 2: Application Layer</option>
+          <option value="Ch 3: Transport Layer">Ch 3: Transport Layer</option>
+          <option value="Link Layer">Link Layer</option>
+          <option value="Network Layer">Network Layer</option>
+          <option value="Signals (Ch 6)">Signals (Ch 6)</option>
+        </select>
+      </div>
+
+      <div class="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-slate-100">
+        <!-- Mode Toggle -->
+        <div class="flex items-center gap-2 text-xs sm:text-sm">
+          <span class="text-slate-500 font-semibold">الوضع:</span>
+          <button id="mode-instant" class="px-3 py-1 rounded-md font-bold bg-indigo-50 text-indigo-700 border border-indigo-200">
+            تصحيح فوري
+          </button>
+          <button id="mode-exam" class="px-3 py-1 rounded-md font-semibold bg-white text-slate-600 border border-slate-200 hover:bg-slate-50">
+            وضع الاختبار النهائي
+          </button>
+        </div>
+
+        <!-- Actions -->
+        <div class="flex items-center gap-2">
+          <button id="btn-shuffle" class="px-3 py-1 rounded-md text-xs sm:text-sm font-semibold bg-white border border-slate-200 text-slate-700 hover:bg-slate-50">
+            🔀 خلط الأسئلة
+          </button>
+          <button id="btn-finish-exam" class="hidden px-3 py-1 rounded-md text-xs sm:text-sm font-bold bg-emerald-600 hover:bg-emerald-700 text-white">
+            تسليم الاختبار
+          </button>
+          <button id="btn-reset" class="px-3 py-1 rounded-md text-xs sm:text-sm font-semibold bg-white border border-slate-200 text-rose-600 hover:bg-rose-50">
+            إعادة البدء
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- Collapsible Question Navigator Grid -->
+    <section id="navigator-panel" class="hidden bg-white rounded-2xl border border-slate-200 p-4 shadow-sm">
+      <div class="flex items-center justify-between mb-3">
+        <h2 class="text-sm font-bold text-slate-800">خريطة الأسئلة</h2>
+        <div class="flex items-center gap-3 text-xs text-slate-500">
+          <span class="flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-full bg-emerald-500 inline-block"></span> صحيح</span>
+          <span class="flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-full bg-rose-500 inline-block"></span> خطأ</span>
+          <span class="flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-full bg-indigo-500 inline-block"></span> مجاب</span>
+          <span class="flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-full bg-slate-200 inline-block"></span> لم يجب</span>
+        </div>
+      </div>
+      <div id="question-grid" class="grid grid-cols-6 sm:grid-cols-11 gap-1.5"></div>
+    </section>
+
+    <!-- Results Banner (shown after submit or completing all) -->
+    <section id="results-card" class="hidden bg-gradient-to-l from-indigo-600 to-violet-600 text-white rounded-2xl p-6 shadow-md">
+      <div class="flex flex-col sm:flex-row items-center justify-between gap-4">
+        <div>
+          <p class="text-indigo-100 text-sm font-semibold">نتيجة الاختبار</p>
+          <h2 id="result-headline" class="text-2xl sm:text-3xl font-extrabold mt-1">أحسنت!</h2>
+          <p id="result-detail" class="text-indigo-100 text-sm mt-1"></p>
+        </div>
+        <div class="flex items-center gap-4">
+          <div class="bg-white/15 backdrop-blur rounded-2xl px-5 py-3 text-center">
+            <div id="result-percent" class="text-3xl font-extrabold">0%</div>
+            <div class="text-xs text-indigo-100">النسبة المئوية</div>
+          </div>
+          <div class="flex flex-col gap-2">
+            <button id="btn-review-mistakes" class="bg-white text-indigo-700 hover:bg-indigo-50 px-4 py-2 rounded-xl text-sm font-bold shadow-sm">
+              مراجعة الأخطاء
+            </button>
+            <button id="btn-restart-from-result" class="bg-indigo-800/60 hover:bg-indigo-800 text-white px-4 py-2 rounded-xl text-sm font-semibold border border-white/20">
+              إعادة المحاولة
+            </button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Empty State (e.g. Mistakes tab with 0 mistakes) -->
+    <section id="empty-state" class="hidden bg-white rounded-2xl border border-slate-200 p-10 text-center shadow-sm">
+      <div class="text-4xl mb-3">🎉</div>
+      <h3 class="text-lg font-bold text-slate-800">لا توجد أسئلة مطابقة حالياً</h3>
+      <p id="empty-state-msg" class="text-sm text-slate-500 mt-1">لم تسجل أي أخطاء بعد. واصل الحل!</p>
+      <button id="btn-back-to-all" class="mt-4 bg-indigo-600 hover:bg-indigo-700 text-white px-5 py-2 rounded-xl text-sm font-bold">
+        العودة لجميع الأسئلة
+      </button>
+    </section>
+
+    <!-- Question Card -->
+    <section id="quiz-card" class="bg-white rounded-2xl border border-slate-200 p-5 sm:p-7 shadow-sm space-y-5">
+      <!-- Meta row -->
+      <div class="flex flex-wrap items-center justify-between gap-2">
+        <div class="flex flex-wrap items-center gap-2">
+          <span id="q-counter" class="bg-indigo-50 text-indigo-700 px-3 py-1 rounded-full text-xs font-extrabold">
+            سؤال 1 من 66
+          </span>
+          <span id="q-chapter" class="bg-slate-100 text-slate-700 px-3 py-1 rounded-full text-xs font-semibold ltr-block">
+            Ch 1: Introduction
+          </span>
+          <span id="q-source" class="bg-amber-50 text-amber-800 border border-amber-200 px-2.5 py-0.5 rounded-full text-xs font-semibold">
+            اختبار سابق
+          </span>
+        </div>
+        <button id="btn-show-hint" class="text-xs font-semibold text-indigo-600 hover:text-indigo-800 hidden">
+          عرض التوضيح
+        </button>
+      </div>
+
+      <!-- Question Text (LTR English) -->
+      <div class="ltr-block bg-slate-50 border border-slate-200 rounded-xl p-4 sm:p-5">
+        <p id="q-text" class="text-base sm:text-xl font-bold text-slate-900 leading-relaxed"></p>
+      </div>
+
+      <!-- Options (LTR English) -->
+      <div id="options-container" class="ltr-block grid grid-cols-1 sm:grid-cols-2 gap-3"></div>
+
+      <!-- Feedback Box -->
+      <div id="feedback-box" class="hidden rounded-xl p-4 text-sm border">
+        <div class="flex items-start gap-2.5">
+          <span id="feedback-icon" class="text-lg leading-none mt-0.5"></span>
+          <div class="space-y-1 flex-1">
+            <p id="feedback-title" class="font-bold"></p>
+            <p id="feedback-note" class="text-slate-600 ltr-block text-xs sm:text-sm"></p>
+          </div>
+        </div>
+      </div>
+
+      <!-- Bottom Navigation -->
+      <div class="flex items-center justify-between pt-3 border-t border-slate-100">
+        <button id="btn-prev" class="px-4 py-2.5 rounded-xl text-sm font-bold bg-slate-100 hover:bg-slate-200 text-slate-700 disabled:opacity-40 disabled:cursor-not-allowed transition">
+          ← السؤال السابق
+        </button>
+        <div class="text-xs text-slate-400 hidden sm:block">
+          اختصارات: أرقام 1-4 للاختيار | الأسهم للتنقل
+        </div>
+        <button id="btn-next" class="px-5 py-2.5 rounded-xl text-sm font-bold bg-indigo-600 hover:bg-indigo-700 text-white disabled:opacity-40 disabled:cursor-not-allowed transition">
+          السؤال التالي →
+        </button>
+      </div>
+    </section>
+
+    <!-- All Questions Quick Summary Footer -->
+    <div id="toast" class="fixed bottom-5 left-1/2 -translate-x-1/2 bg-slate-900 text-white text-xs sm:text-sm font-semibold px-4 py-2.5 rounded-xl shadow-lg opacity-0 pointer-events-none transition-opacity duration-200 z-50"></div>
+
+  </main>
+
+  <!-- In-page Reset Confirmation Modal -->
+  <div id="reset-modal" class="hidden fixed inset-0 z-50 bg-slate-900/40 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl max-w-sm w-full p-6 shadow-xl space-y-4">
+      <h3 class="text-lg font-extrabold text-slate-900">إعادة بدء الاختبار؟</h3>
+      <p class="text-sm text-slate-600">سيتم مسح جميع إجاباتك الحالية والنتيجة والبدء من جديد.</p>
+      <div class="flex items-center justify-end gap-2">
+        <button id="btn-cancel-reset" class="px-4 py-2 rounded-xl text-sm font-semibold bg-slate-100 hover:bg-slate-200 text-slate-700">
+          إلغاء
+        </button>
+        <button id="btn-confirm-reset" class="px-4 py-2 rounded-xl text-sm font-bold bg-rose-600 hover:bg-rose-700 text-white">
+          نعم، ابدأ من جديد
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const QUESTIONS = [
+      // === SECTION A: Past Exam MCQs (30 from نموذج فاينل شبكات) ===
+      {
+        id: 1,
+        section: "exam",
+        chapter: "Ch 1: Introduction",
+        source: "نموذج فاينل شبكات - Slide 6",
+        text: "A ________ is an agreement between the communicating parties on how communication is to proceed.",
+        options: ["Rule", "Protocol", "Throughput", "Data Integrity"],
+        answer: 1,
+        note: "A protocol defines the format, order of messages sent/received, and actions taken on transmission/receipt."
+      },
+      {
+        id: 2,
+        section: "exam",
+        chapter: "Ch 1: Introduction",
+        source: "نموذج فاينل شبكات - Slide 8",
+        text: "In ________ topology each machine is connected to a central hub with a point-to-point connection.",
+        options: ["Ring", "Tree", "Mesh", "Star"],
+        answer: 3,
+        note: "In a star topology, every host connects directly to a central hub/switch via a point-to-point link."
+      },
+      {
+        id: 3,
+        section: "exam",
+        chapter: "Ch 1: Introduction",
+        source: "نموذج فاينل شبكات - Slide 41",
+        text: "________ layer sends bits and receives bits into the value of 0 and 1.",
+        options: ["Physical", "Transport", "Session", "Data link"],
+        answer: 0,
+        note: "The Physical layer deals with transmitting raw bits (0s and 1s) over the communication medium."
+      },
+      {
+        id: 4,
+        section: "exam",
+        chapter: "Ch 1: Introduction",
+        source: "نموذج فاينل شبكات - Slide 36",
+        text: "________ is rate (bits/time unit) at which bits are being sent from sender to receiver.",
+        options: ["Routing", "Queueing", "Forwarding", "Throughput"],
+        answer: 3,
+        note: "Throughput measures the actual rate (bits/time unit) at which bits transfer between sender and receiver."
+      },
+      {
+        id: 5,
+        section: "exam",
+        chapter: "Ch 1: Introduction",
+        source: "نموذج فاينل شبكات - Slide 27",
+        text: "When a packet arrives at a router's input link, the router must move the packet to the appropriate output link. This process is called ________.",
+        options: ["Forwarding", "Routing", "Pipelining", "Buffering"],
+        answer: 0,
+        note: "Forwarding is the local per-router action of moving a packet from input link to the appropriate output link."
+      },
+      {
+        id: 6,
+        section: "exam",
+        chapter: "Ch 2: Application Layer",
+        source: "نموذج فاينل شبكات - Slide 60",
+        text: "In ________, clients do not communicate directly with each other.",
+        options: ["Peer-to-peer architecture", "Peer-to-Client architecture", "Client-server architecture", "Server architecture"],
+        answer: 2,
+        note: "In client-server architecture, clients communicate only with the always-on server, not directly with one another."
+      },
+      {
+        id: 7,
+        section: "exam",
+        chapter: "Ch 2: Application Layer",
+        source: "نموذج فاينل شبكات - Slide 71",
+        text: "In ________ client initiates TCP connection (creates socket) to server using port 80.",
+        options: ["SMTP", "DNS", "UDP", "HTTP"],
+        answer: 3,
+        note: "HTTP uses TCP on port 80 by default."
+      },
+      {
+        id: 8,
+        section: "exam",
+        chapter: "Ch 2: Application Layer",
+        source: "نموذج فاينل شبكات - Slide 86",
+        text: "Example of mail access protocol is ________ which provides retrieval, deletion and folders of stored messages on server.",
+        options: ["SMTP", "DNS", "IMAP", "HTTP"],
+        answer: 2,
+        note: "IMAP (Internet Mail Access Protocol) retrieves, manages, and organizes emails in folders on the server."
+      },
+      {
+        id: 9,
+        section: "exam",
+        chapter: "Ch 2: Application Layer",
+        source: "نموذج فاينل شبكات - Slide 85",
+        text: "In ________ each object is encapsulated in its own response message.",
+        options: ["SMTP", "DNS", "HTTP", "TCP"],
+        answer: 2,
+        note: "HTTP encapsulates each object in its own response message (unlike SMTP which puts multiple objects in a multipart message)."
+      },
+      {
+        id: 10,
+        section: "exam",
+        chapter: "Ch 2: Application Layer",
+        source: "نموذج فاينل شبكات - Slide 71",
+        text: "Hypertext transfer protocol (HTTP) is ________.",
+        options: ["Stateful", "Stateless", "Both", "Session"],
+        answer: 1,
+        note: "HTTP is stateless: the server maintains no information about past client requests."
+      },
+      {
+        id: 11,
+        section: "exam",
+        chapter: "Ch 2: Application Layer",
+        source: "نموذج فاينل شبكات - Slide 41",
+        text: "Which protocol is not an example of application layer protocol?",
+        options: ["HTTP", "SMTP", "TCP", "FTP"],
+        answer: 2,
+        note: "TCP is a Transport layer protocol, whereas HTTP, SMTP, and FTP are Application layer protocols."
+      },
+      {
+        id: 12,
+        section: "exam",
+        chapter: "Ch 2: Application Layer",
+        source: "نموذج فاينل شبكات - Slide 71",
+        text: "HTTP client initiates ________ connection to communicate with servers.",
+        options: ["TCP", "SMTP", "UDP", "FTP"],
+        answer: 0,
+        note: "HTTP relies on TCP as its underlying reliable transport protocol."
+      },
+      {
+        id: 13,
+        section: "exam",
+        chapter: "Ch 3: Transport Layer",
+        source: "نموذج فاينل شبكات - Slide 96",
+        text: "________ layer provides logical communication between application processes running on different hosts.",
+        options: ["Network", "Link", "Physical", "Transport"],
+        answer: 3,
+        note: "Transport layer = logical communication between processes. Network layer = logical communication between hosts."
+      },
+      {
+        id: 14,
+        section: "exam",
+        chapter: "Ch 3: Transport Layer",
+        source: "نموذج فاينل شبكات - Slide 97",
+        text: "In transport layer, logical communication is taken place between ________.",
+        options: ["Nodes", "Hosts", "Processes", "Router"],
+        answer: 2,
+        note: "Transport layer connects application processes running on different hosts."
+      },
+      {
+        id: 15,
+        section: "exam",
+        chapter: "Ch 3: Transport Layer",
+        source: "نموذج فاينل شبكات - Slide 124",
+        text: "In ________ a receiver controls sender, so sender won't overflow receiver's buffer by transmitting too much, too fast.",
+        options: ["Congestion", "Flow Control", "Processes", "Unlimited"],
+        answer: 1,
+        note: "Flow control prevents a fast sender from overflowing a slow receiver's buffer."
+      },
+      {
+        id: 16,
+        section: "exam",
+        chapter: "Ch 3: Transport Layer",
+        source: "نموذج فاينل شبكات - Slide 132",
+        text: "________ is too many sources sending too much data too fast for network to handle.",
+        options: ["Flow Control", "Protocol", "Buffer", "Congestion"],
+        answer: 3,
+        note: "Congestion occurs when the network itself is overloaded by too many sources sending too much data."
+      },
+      {
+        id: 17,
+        section: "exam",
+        chapter: "Ch 3: Transport Layer",
+        source: "نموذج فاينل شبكات - Slide 113",
+        text: "In ________, receiver individually acknowledges all correctly received packets.",
+        options: ["Go-Back-N", "SMTP", "Selective Repeat", "FTP"],
+        answer: 2,
+        note: "Selective Repeat sends individual ACKs for each correctly received packet (Go-Back-N uses cumulative ACKs)."
+      },
+      {
+        id: 18,
+        section: "exam",
+        chapter: "Link Layer",
+        source: "نموذج فاينل شبكات - Slide 134",
+        text: "________ layer has responsibility of transferring datagram from one node to physically adjacent node over a link.",
+        options: ["Network", "Data Link", "Transport", "Physical"],
+        answer: 1,
+        note: "The Data Link layer handles node-to-node delivery across a single physical link."
+      },
+      {
+        id: 19,
+        section: "exam",
+        chapter: "Link Layer",
+        source: "نموذج فاينل شبكات - Slide 134",
+        text: "Communication channels that connect adjacent nodes along communication path are called ________.",
+        options: ["Link", "Server", "Routers", "Layer"],
+        answer: 0,
+        note: "Links are the communication channels connecting adjacent nodes along a path."
+      },
+      {
+        id: 20,
+        section: "exam",
+        chapter: "Link Layer",
+        source: "نموذج فاينل شبكات - Slide 136",
+        text: "Data communication in either direction but not simultaneously is called ________.",
+        options: ["No Duplex", "Full Duplex", "Half Duplex", "Simplex"],
+        answer: 2,
+        note: "Half duplex allows two-way communication, but only one node can transmit at a time."
+      },
+      {
+        id: 21,
+        section: "exam",
+        chapter: "Link Layer",
+        source: "نموذج فاينل شبكات - Slide 144",
+        text: "________ is a distributed algorithm that determines how nodes share channel and when nodes can transmit.",
+        options: ["Framing", "Multiple Access Protocol", "VLAN", "Cyclic Redundancy Check"],
+        answer: 1,
+        note: "A Multiple Access Protocol coordinates access to a shared broadcast channel."
+      },
+      {
+        id: 22,
+        section: "exam",
+        chapter: "Link Layer",
+        source: "نموذج فاينل شبكات - Slide 144",
+        text: "________ occurs if node receives two or more signals at the same time.",
+        options: ["Multiplexing", "Collision", "Polling", "Layer"],
+        answer: 1,
+        note: "A collision occurs when two or more nodes transmit simultaneously and signals interfere."
+      },
+      {
+        id: 23,
+        section: "exam",
+        chapter: "Link Layer",
+        source: "نموذج فاينل شبكات - Slide 157",
+        text: "________ is of 7 bytes with pattern 10101010 followed by one byte with pattern 10101011.",
+        options: ["CRC", "Payload", "Ethernet", "Preamble"],
+        answer: 3,
+        note: "The Ethernet preamble synchronizes sender and receiver clock rates (7 bytes of 10101010 + 1 byte SFD 10101011)."
+      },
+      {
+        id: 24,
+        section: "exam",
+        chapter: "Link Layer",
+        source: "نموذج فاينل شبكات - Slide 162",
+        text: "Switch works on ________ layer of OSI Reference model.",
+        options: ["Network", "Data Link", "Transport", "Physical"],
+        answer: 1,
+        note: "Ethernet switches operate at Layer 2 (Data Link layer) using MAC addresses."
+      },
+      {
+        id: 25,
+        section: "exam",
+        chapter: "Network Layer",
+        source: "نموذج فاينل شبكات - Slide 176",
+        text: "________ server allows host to dynamically obtain its IP address from network server when it joins network.",
+        options: ["FTP", "HTTP", "DHCP", "DNS"],
+        answer: 2,
+        note: "DHCP (Dynamic Host Configuration Protocol) dynamically assigns IP addresses to joining hosts."
+      },
+      {
+        id: 26,
+        section: "exam",
+        chapter: "Network Layer",
+        source: "نموذج فاينل شبكات - Slide 185",
+        text: "IP address consists of ________ bit.",
+        options: ["8", "48", "32", "64"],
+        answer: 2,
+        note: "An IPv4 address is 32 bits long (MAC address is 48 bits, IPv6 is 128 bits)."
+      },
+      {
+        id: 27,
+        section: "exam",
+        chapter: "Network Layer",
+        source: "نموذج فاينل شبكات - Slide 187",
+        text: "IPv6 datagram carried as payload in IPv4 datagram among IPv4 routers is known as ________.",
+        options: ["Pipelining", "Tunneling", "Buffering", "Data Integrity"],
+        answer: 1,
+        note: "Tunneling encapsulates an IPv6 datagram inside an IPv4 datagram to traverse IPv4-only routers."
+      },
+      {
+        id: 28,
+        section: "exam",
+        chapter: "Network Layer",
+        source: "نموذج فاينل شبكات - Slide 169",
+        text: "________ determines how datagram arriving on router input port is forwarded to router output port.",
+        options: ["Control Plane", "Internet", "Information Plane", "Data Plane"],
+        answer: 3,
+        note: "The Data Plane handles per-router forwarding of datagrams from input port to output port."
+      },
+      {
+        id: 29,
+        section: "exam",
+        chapter: "Network Layer",
+        source: "نموذج فاينل شبكات - Slide 197",
+        text: "In ________ routing algorithm, all routers have complete topology and link cost information.",
+        options: ["Global", "Decentralized", "Static", "Dynamic"],
+        answer: 0,
+        note: "Global routing algorithms (like Link State / OSPF) require complete topology and link cost knowledge."
+      },
+      {
+        id: 30,
+        section: "exam",
+        chapter: "Network Layer",
+        source: "نموذج فاينل شبكات - Slide 197",
+        text: "In ________ routing algorithm, routes change slowly over time.",
+        options: ["Static", "Decentralized", "Global", "Dynamic"],
+        answer: 0,
+        note: "In static routing algorithms, routes change slowly over time (often manually updated)."
+      },
+
+      // === Additional unique past-exam MCQs from the other PDFs (11 questions) ===
+      {
+        id: 31,
+        section: "exam",
+        chapter: "Link Layer",
+        source: "شبكات - المكرر بدون إجابات",
+        text: "An example of a Taking-Turns MAC protocol is ________.",
+        options: ["Token Passing", "CSMA", "CSMA/CD"],
+        answer: 0,
+        note: "Token Passing and Polling are taking-turns MAC protocols. CSMA and CSMA/CD are random-access protocols."
+      },
+      {
+        id: 32,
+        section: "exam",
+        chapter: "Link Layer",
+        source: "فاينل شبكات (ملف مدمج - ص 16)",
+        text: "One example of Taking Turns MAC protocols is ________.",
+        options: ["Polling", "CSMA", "CSMA/CD", "TDMA"],
+        answer: 0,
+        note: "Polling is a taking-turns MAC protocol. TDMA is channel partitioning, and CSMA / CSMA/CD are random-access."
+      },
+      {
+        id: 33,
+        section: "exam",
+        chapter: "Network Layer",
+        source: "فاينل شبكات 2021-2022",
+        text: "How many IP address associated with each interface?",
+        options: ["Two", "One", "Zero", "Unlimited"],
+        answer: 1,
+        note: "Each network interface on a host or router is associated with one IP address."
+      },
+      {
+        id: 34,
+        section: "exam",
+        chapter: "Network Layer",
+        source: "فاينل شبكات 2021-2022",
+        text: "________ allocates addresses, manages DNS and assigns domain names.",
+        options: ["ICANN", "ICCAN", "ICAAN", "ISP"],
+        answer: 0,
+        note: "ICANN (Internet Corporation for Assigned Names and Numbers) allocates IP addresses, manages DNS, and assigns domain names."
+      },
+      {
+        id: 35,
+        section: "exam",
+        chapter: "Signals (Ch 6)",
+        source: "فاينل شبكات 2020-2021",
+        text: "If a signal does not change at all, its frequency is ________.",
+        options: ["High", "Low", "Zero", "Infinite"],
+        answer: 2,
+        note: "A constant signal with no change has a frequency of zero (0 Hz)."
+      },
+      {
+        id: 36,
+        section: "exam",
+        chapter: "Signals (Ch 6)",
+        source: "فاينل شبكات 2020-2021",
+        text: "A ________ periodic analog signal, a sine wave, cannot be decomposed into simpler signals.",
+        options: ["Simple", "Phrase", "Composite", "None of the above"],
+        answer: 0,
+        note: "A simple periodic analog signal (sine wave) cannot be decomposed into simpler signals."
+      },
+      {
+        id: 37,
+        section: "exam",
+        chapter: "Ch 1: Introduction",
+        source: "فاينل شبكات 2022-2023",
+        text: "________ occurs when work arrives faster than it can be serviced.",
+        options: ["Routing", "Queueing", "Forwarding", "Throughput"],
+        answer: 1,
+        note: "Queueing delay happens when packets arrive faster than the outgoing link can transmit them."
+      },
+      {
+        id: 38,
+        section: "exam",
+        chapter: "Network Layer",
+        source: "فاينل شبكات 2022-2023",
+        text: "________ examines header fields in all IP datagrams passing through it.",
+        options: ["Router", "Switch", "Hub", "DHCP"],
+        answer: 0,
+        note: "A router operates at the Network layer and inspects IP header fields of every datagram passing through it."
+      },
+      {
+        id: 39,
+        section: "exam",
+        chapter: "Signals (Ch 6)",
+        source: "فاينل شبكات 2022-2023",
+        text: "The ________ is more compact and useful when we are dealing with more than one sine wave.",
+        options: ["Time domain", "Frequency domain", "Signal phase", "Phase domain"],
+        answer: 1,
+        note: "The frequency-domain plot is more compact and useful when analyzing composite signals (multiple sine waves)."
+      },
+      {
+        id: 40,
+        section: "exam",
+        chapter: "Signals (Ch 6)",
+        source: "فاينل شبكات 2022-2023",
+        text: "________ describes the position of the waveform relative to time 0.",
+        options: ["Time", "Frequency", "Phase", "Bandwidth"],
+        answer: 2,
+        note: "Phase measures the horizontal shift or position of a waveform relative to time 0."
+      },
+      {
+        id: 41,
+        section: "exam",
+        chapter: "Network Layer",
+        source: "فاينل شبكات (ملف مدمج - ص 16)",
+        text: "All routers in one AS must run same ________ protocol.",
+        options: ["switching", "intra-domain", "inter-domain", "routing"],
+        answer: 1,
+        note: "All routers within the same Autonomous System (AS) run the same intra-domain routing protocol (e.g. OSPF, RIP). Inter-domain runs between different ASes."
+      },
+
+      // === SECTION B: Extra Practice (25 اختياري topics from نموذج فاينل شبكات) ===
+      {
+        id: 42,
+        section: "extra",
+        chapter: "Ch 1: Introduction",
+        source: "Section B (اختياري) - Slide 8",
+        text: "________ topology refers to the process of devices connecting to a host device using expansion ports, USB cables, or Bluetooth.",
+        options: ["Point-to-point", "Star", "Mesh", "Bus"],
+        answer: 0,
+        note: "Point-to-point connects devices directly via expansion ports, USB cables, or Bluetooth."
+      },
+      {
+        id: 43,
+        section: "extra",
+        chapter: "Ch 1: Introduction",
+        source: "Section B (اختياري) - Slide 8",
+        text: "________ topology connects multiple devices to each other, either as a full mesh or as a partial mesh.",
+        options: ["Point-to-point", "Star", "Mesh", "Bus"],
+        answer: 2,
+        note: "Mesh topology interconnects multiple devices directly (full mesh or partial mesh)."
+      },
+      {
+        id: 44,
+        section: "extra",
+        chapter: "Ch 1: Introduction",
+        source: "Section B (اختياري) - Slide 8",
+        text: "________ topology connects devices in a linear sequence.",
+        options: ["Point-to-point", "Star", "Mesh", "Bus"],
+        answer: 3,
+        note: "Bus topology connects all devices along a single linear backbone cable."
+      },
+      {
+        id: 45,
+        section: "extra",
+        chapter: "Ch 1: Introduction",
+        source: "Section B (اختياري) - Slide 9",
+        text: "________ connects smart devices or consumer electronics within a range of about 10 meters (30 feet).",
+        options: ["PAN", "LAN", "MAN", "WAN"],
+        answer: 0,
+        note: "PAN (Personal Area Network) covers about 10 meters (30 feet)."
+      },
+      {
+        id: 46,
+        section: "extra",
+        chapter: "Ch 1: Introduction",
+        source: "Section B (اختياري) - Slide 10",
+        text: "________ connects personal computers within a very limited geographical area, usually a single building.",
+        options: ["PAN", "LAN", "MAN", "WAN"],
+        answer: 1,
+        note: "LAN (Local Area Network) typically covers a single building or campus."
+      },
+      {
+        id: 47,
+        section: "extra",
+        chapter: "Ch 1: Introduction",
+        source: "Section B (اختياري) - Slide 11",
+        text: "________ is smaller than a wide area network but larger than a local area network.",
+        options: ["PAN", "LAN", "MAN", "WAN"],
+        answer: 2,
+        note: "MAN (Metropolitan Area Network) spans a city: larger than LAN, smaller than WAN."
+      },
+      {
+        id: 48,
+        section: "extra",
+        chapter: "Ch 1: Introduction",
+        source: "Section B (اختياري) - Slide 11",
+        text: "________ covers a large geographical area; the Internet is the world's largest example.",
+        options: ["PAN", "LAN", "MAN", "WAN"],
+        answer: 3,
+        note: "WAN (Wide Area Network) spans large geographical areas across cities, countries, or globally."
+      },
+      {
+        id: 49,
+        section: "extra",
+        chapter: "Ch 1: Introduction",
+        source: "Section B (اختياري) - Slide 31",
+        text: "In ________, entire packet must arrive at router before it can be transmitted on next link.",
+        options: ["Store and forward", "Transmission delay", "Queueing", "Routing"],
+        answer: 0,
+        note: "Store-and-forward requires the router to receive the entire packet before forwarding it to the next link."
+      },
+      {
+        id: 50,
+        section: "extra",
+        chapter: "Ch 1: Introduction",
+        source: "Section B (اختياري) - Slide 31",
+        text: "Packet transmission delay takes ________ seconds to transmit an L-bit packet into a link at R bps.",
+        options: ["L/R", "R/L", "L×R", "L+R"],
+        answer: 0,
+        note: "Transmission delay formula is d_trans = L / R seconds."
+      },
+      {
+        id: 51,
+        section: "extra",
+        chapter: "Ch 1: Introduction",
+        source: "Section B (اختياري) - Slide 31",
+        text: "One-hop transmission delay for L = 10 Kbits and R = 100 Mbps is ________.",
+        options: ["0.01 msec", "0.1 msec", "1 msec", "10 msec"],
+        answer: 1,
+        note: "L/R = (10 × 10³ bits) / (100 × 10⁶ bps) = 10⁻⁴ s = 0.1 msec."
+      },
+      {
+        id: 52,
+        section: "extra",
+        chapter: "Ch 2: Application Layer",
+        source: "Section B (اختياري) - Slide 63",
+        text: "________: what fields in messages & how fields are delineated.",
+        options: ["Types of messages", "Message syntax", "Message semantics", "Rules"],
+        answer: 1,
+        note: "Message syntax defines the fields inside messages and how they are delineated."
+      },
+      {
+        id: 53,
+        section: "extra",
+        chapter: "Ch 2: Application Layer",
+        source: "Section B (اختياري) - Slide 63",
+        text: "________: meaning of information in fields.",
+        options: ["Types of messages", "Message syntax", "Message semantics", "Rules"],
+        answer: 2,
+        note: "Message semantics defines the meaning of information in message fields."
+      },
+      {
+        id: 54,
+        section: "extra",
+        chapter: "Ch 2: Application Layer",
+        source: "Section B (اختياري) - Slide 63",
+        text: "________ for when and how processes send & respond to messages.",
+        options: ["Types of messages", "Message syntax", "Message semantics", "Rules"],
+        answer: 3,
+        note: "Rules govern when and how processes send and respond to messages."
+      },
+      {
+        id: 55,
+        section: "extra",
+        chapter: "Ch 2: Application Layer",
+        source: "Section B (اختياري) - Slide 63",
+        text: "Skype and Zoom are examples of ________ protocols.",
+        options: ["Open", "Proprietary", "Stateless", "Stateful"],
+        answer: 1,
+        note: "Skype and Zoom use proprietary (closed) application-layer protocols."
+      },
+      {
+        id: 56,
+        section: "extra",
+        chapter: "Ch 2: Application Layer",
+        source: "Section B (اختياري) - Slide 85",
+        text: "________: client pull.",
+        options: ["HTTP", "SMTP", "Both", "Neither"],
+        answer: 0,
+        note: "HTTP is primarily a pull protocol (client pulls web objects from server)."
+      },
+      {
+        id: 57,
+        section: "extra",
+        chapter: "Ch 2: Application Layer",
+        source: "Section B (اختياري) - Slide 85",
+        text: "________: client push.",
+        options: ["HTTP", "SMTP", "Both", "Neither"],
+        answer: 1,
+        note: "SMTP is primarily a push protocol (sending mail server pushes email to receiving mail server)."
+      },
+      {
+        id: 58,
+        section: "extra",
+        chapter: "Ch 2: Application Layer",
+        source: "Section B (اختياري) - Slide 85",
+        text: "________ have ASCII command/response interaction and status codes.",
+        options: ["HTTP", "SMTP", "Both", "Neither"],
+        answer: 2,
+        note: "Both HTTP and SMTP use ASCII command/response interactions and status codes."
+      },
+      {
+        id: 59,
+        section: "extra",
+        chapter: "Ch 2: Application Layer",
+        source: "Section B (اختياري) - Slide 85",
+        text: "________ uses persistent connections and requires message (header & body) to be in 7-bit ASCII.",
+        options: ["HTTP", "SMTP", "Both", "Neither"],
+        answer: 1,
+        note: "SMTP uses persistent connections and requires 7-bit ASCII message formatting."
+      },
+      {
+        id: 60,
+        section: "extra",
+        chapter: "Ch 2: Application Layer",
+        source: "Section B (اختياري) - Slide 86",
+        text: "________ provides delivery/storage of e-mail messages to receiver's server.",
+        options: ["SMTP", "IMAP", "HTTP", "DNS"],
+        answer: 0,
+        note: "SMTP handles delivery/storage of email messages to the receiver's mail server."
+      },
+      {
+        id: 61,
+        section: "extra",
+        chapter: "Ch 2: Application Layer",
+        source: "Section B (اختياري) - Slide 86",
+        text: "Gmail, Hotmail and Yahoo!Mail provide a web-based interface using ________.",
+        options: ["SMTP", "IMAP", "HTTP", "DNS"],
+        answer: 2,
+        note: "Web-based email services use HTTP between the browser and the mail server."
+      },
+      {
+        id: 62,
+        section: "extra",
+        chapter: "Ch 3: Transport Layer",
+        source: "Section B (اختياري) - Slide 97",
+        text: "Network layer provides logical communication between ________.",
+        options: ["Processes", "Hosts", "Sockets", "Applications"],
+        answer: 1,
+        note: "Network layer = between hosts. Transport layer = between processes."
+      },
+      {
+        id: 63,
+        section: "extra",
+        chapter: "Network Layer",
+        source: "Section B (اختياري) - Slide 197",
+        text: "In ________ routing algorithm, routers initially only know link costs to attached neighbors.",
+        options: ["Global", "Decentralized", "Static", "Dynamic"],
+        answer: 1,
+        note: "In decentralized routing algorithms (e.g., Distance Vector), routers initially know only link costs to directly attached neighbors."
+      },
+      {
+        id: 64,
+        section: "extra",
+        chapter: "Network Layer",
+        source: "Section B (اختياري) - Slide 197",
+        text: "In ________ routing algorithm, routes change more quickly (periodic updates or in response to link cost changes).",
+        options: ["Global", "Decentralized", "Static", "Dynamic"],
+        answer: 3,
+        note: "Dynamic routing algorithms adapt routes quickly using periodic updates or link cost change notifications."
+      },
+      {
+        id: 65,
+        section: "extra",
+        chapter: "Network Layer",
+        source: "Section B (اختياري) - Slide 197",
+        text: "“Link state” algorithms are ________ algorithms.",
+        options: ["Global", "Decentralized", "Static", "Dynamic"],
+        answer: 0,
+        note: "Link-state algorithms (like Dijkstra / OSPF) are global routing algorithms."
+      },
+      {
+        id: 66,
+        section: "extra",
+        chapter: "Network Layer",
+        source: "Section B (اختياري) - Slide 197",
+        text: "“Distance vector” algorithms are ________ algorithms.",
+        options: ["Global", "Decentralized", "Static", "Dynamic"],
+        answer: 1,
+        note: "Distance-vector algorithms (like Bellman-Ford / RIP) are decentralized routing algorithms."
+      }
+    ];
+
+    const LETTERS = ['a', 'b', 'c', 'd'];
+    const STORAGE_KEY = 'cn_final_quiz_v1';
+
+    let state = {
+      mode: 'instant', // 'instant' | 'exam'
+      section: 'all',  // 'all' | 'exam' | 'extra' | 'mistakes'
+      chapter: 'all',
+      order: QUESTIONS.map(q => q.id),
+      currentIndex: 0,
+      answers: {},     // { questionId: selectedOptionIndex }
+      examSubmitted: false
+    };
+
+    // Load saved state safely
+    try {
+      const saved = localStorage.getItem(STORAGE_KEY);
+      if (saved) {
+        const parsed = JSON.parse(saved);
+        if (parsed && typeof parsed === 'object' && parsed.answers) {
+          state = { ...state, ...parsed };
+          if (!Array.isArray(state.order) || state.order.length !== QUESTIONS.length) {
+            state.order = QUESTIONS.map(q => q.id);
+          }
+        }
+      }
+    } catch (e) {}
+
+    function saveState() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      } catch (e) {}
+    }
+
+    function getQuestionById(id) {
+      return QUESTIONS.find(q => q.id === id);
+    }
+
+    function getMistakeIds() {
+      return Object.entries(state.answers)
+        .filter(([id, idx]) => {
+          const q = getQuestionById(Number(id));
+          return q && q.answer !== idx;
+        })
+        .map(([id]) => Number(id));
+    }
+
+    function getFilteredQuestions() {
+      const ordered = state.order.map(id => getQuestionById(id)).filter(Boolean);
+      const mistakesSet = new Set(getMistakeIds());
+      return ordered.filter(q => {
+        if (state.section === 'exam' && q.section !== 'exam') return false;
+        if (state.section === 'extra' && q.section !== 'extra') return false;
+        if (state.section === 'mistakes' && !mistakesSet.has(q.id)) return false;
+        if (state.chapter !== 'all' && q.chapter !== state.chapter) return false;
+        return true;
+      });
+    }
+
+    function showToast(msg) {
+      const t = document.getElementById('toast');
+      t.textContent = msg;
+      t.classList.remove('opacity-0');
+      t.classList.add('opacity-100');
+      clearTimeout(window.__toastTimer);
+      window.__toastTimer = setTimeout(() => {
+        t.classList.remove('opacity-100');
+        t.classList.add('opacity-0');
+      }, 2200);
+    }
+
+    function updateStats() {
+      const total = QUESTIONS.length;
+      const answeredIds = Object.keys(state.answers).map(Number);
+      let correct = 0;
+      let wrong = 0;
+      answeredIds.forEach(id => {
+        const q = getQuestionById(id);
+        if (!q) return;
+        if (state.answers[id] === q.answer) correct++;
+        else wrong++;
+      });
+
+      const showGrades = (state.mode === 'instant' || state.examSubmitted);
+      document.getElementById('stat-correct').textContent = showGrades ? correct : '—';
+      document.getElementById('stat-wrong').textContent = showGrades ? wrong : '—';
+      document.getElementById('stat-progress').textContent = `${answeredIds.length}/${total}`;
+      document.getElementById('progress-bar').style.width = `${Math.round((answeredIds.length / total) * 100)}%`;
+
+      document.getElementById('count-all').textContent = total;
+      document.getElementById('count-exam').textContent = QUESTIONS.filter(q => q.section === 'exam').length;
+      document.getElementById('count-extra').textContent = QUESTIONS.filter(q => q.section === 'extra').length;
+      document.getElementById('count-mistakes').textContent = showGrades ? wrong : 0;
+
+      // Mode buttons style
+      const btnInstant = document.getElementById('mode-instant');
+      const btnExam = document.getElementById('mode-exam');
+      const btnFinish = document.getElementById('btn-finish-exam');
+      if (state.mode === 'instant') {
+        btnInstant.className = 'px-3 py-1 rounded-md font-bold bg-indigo-50 text-indigo-700 border border-indigo-200';
+        btnExam.className = 'px-3 py-1 rounded-md font-semibold bg-white text-slate-600 border border-slate-200 hover:bg-slate-50';
+        btnFinish.classList.add('hidden');
+      } else {
+        btnExam.className = 'px-3 py-1 rounded-md font-bold bg-indigo-50 text-indigo-700 border border-indigo-200';
+        btnInstant.className = 'px-3 py-1 rounded-md font-semibold bg-white text-slate-600 border border-slate-200 hover:bg-slate-50';
+        btnFinish.classList.toggle('hidden', state.examSubmitted);
+      }
+
+      // Section tabs style
+      document.querySelectorAll('.tab-btn').forEach(btn => {
+        const sec = btn.dataset.section;
+        if (sec === state.section) {
+          btn.className = 'tab-btn active px-3 py-1.5 rounded-lg text-xs sm:text-sm font-bold bg-indigo-600 text-white';
+        } else if (sec === 'mistakes') {
+          btn.className = 'tab-btn px-3 py-1.5 rounded-lg text-xs sm:text-sm font-semibold bg-rose-50 text-rose-700 hover:bg-rose-100 border border-rose-200';
+        } else {
+          btn.className = 'tab-btn px-3 py-1.5 rounded-lg text-xs sm:text-sm font-semibold bg-slate-100 text-slate-700 hover:bg-slate-200';
+        }
+      });
+
+      document.getElementById('chapter-filter').value = state.chapter;
+    }
+
+    function renderGrid(list) {
+      const grid = document.getElementById('question-grid');
+      grid.innerHTML = '';
+      const showGrades = (state.mode === 'instant' || state.examSubmitted);
+      list.forEach((q, idx) => {
+        const dot = document.createElement('button');
+        const userAns = state.answers[q.id];
+        const isCurrent = idx === state.currentIndex;
+        let cls = 'bg-slate-100 text-slate-600 hover:bg-slate-200 border-slate-200';
+        if (userAns !== undefined) {
+          if (showGrades) {
+            cls = userAns === q.answer
+              ? 'bg-emerald-500 text-white border-emerald-600'
+              : 'bg-rose-500 text-white border-rose-600';
+          } else {
+            cls = 'bg-indigo-500 text-white border-indigo-600';
+          }
+        }
+        dot.className = `q-dot h-9 rounded-lg text-xs font-bold border ${cls} ${isCurrent ? 'ring-2 ring-offset-1 ring-slate-900 scale-105' : ''}`;
+        dot.textContent = idx + 1;
+        dot.addEventListener('click', () => {
+          state.currentIndex = idx;
+          saveState();
+          render();
+        });
+        grid.appendChild(dot);
+      });
+    }
+
+    function renderResults(list) {
+      const resultsCard = document.getElementById('results-card');
+      const shouldShow = (state.mode === 'exam' && state.examSubmitted) ||
+                         (state.mode === 'instant' && Object.keys(state.answers).length === QUESTIONS.length && state.section === 'all' && state.chapter === 'all');
+
+      if (!shouldShow) {
+        resultsCard.classList.add('hidden');
+        return;
+      }
+
+      const pool = (state.mode === 'exam') ? QUESTIONS : list;
+      let correct = 0;
+      pool.forEach(q => {
+        if (state.answers[q.id] === q.answer) correct++;
+      });
+      const pct = pool.length ? Math.round((correct / pool.length) * 100) : 0;
+      document.getElementById('result-percent').textContent = `${pct}%`;
+      document.getElementById('result-detail').textContent = `أجبت بشكل صحيح على ${correct} من أصل ${pool.length} سؤال.`;
+      let headline = 'ممتاز جداً! بالتوفيق في الفاينل 🌟';
+      if (pct < 60) headline = 'تحتاج مراجعة بسيطة، راجع أخطاءك وحاول مجدداً 💪';
+      else if (pct < 80) headline = 'أداء جيد جداً! راجع الأخطاء للوصول للعلامة الكاملة 👍';
+      document.getElementById('result-headline').textContent = headline;
+      resultsCard.classList.remove('hidden');
+    }
+
+    function render() {
+      updateStats();
+      const list = getFilteredQuestions();
+      renderGrid(list);
+      renderResults(list);
+
+      const quizCard = document.getElementById('quiz-card');
+      const emptyState = document.getElementById('empty-state');
+
+      if (list.length === 0) {
+        quizCard.classList.add('hidden');
+        emptyState.classList.remove('hidden');
+        document.getElementById('empty-state-msg').textContent =
+          state.section === 'mistakes'
+            ? 'ممتاز! لا توجد لديك أخطاء مسجلة حالياً.'
+            : 'جرب تغيير الفلتر أو اختيار فصل آخر.';
+        return;
+      }
+
+      emptyState.classList.add('hidden');
+      quizCard.classList.remove('hidden');
+
+      if (state.currentIndex >= list.length) state.currentIndex = list.length - 1;
+      if (state.currentIndex < 0) state.currentIndex = 0;
+
+      const q = list[state.currentIndex];
+      const userAns = state.answers[q.id];
+      const showGrades = (state.mode === 'instant' || state.examSubmitted);
+      const isAnswered = userAns !== undefined;
+
+      document.getElementById('q-counter').textContent = `سؤال ${state.currentIndex + 1} من ${list.length}`;
+      document.getElementById('q-chapter').textContent = q.chapter;
+      const srcEl = document.getElementById('q-source');
+      srcEl.textContent = q.source;
+      srcEl.className = q.section === 'extra'
+        ? 'bg-sky-50 text-sky-800 border border-sky-200 px-2.5 py-0.5 rounded-full text-xs font-semibold'
+        : 'bg-amber-50 text-amber-800 border border-amber-200 px-2.5 py-0.5 rounded-full text-xs font-semibold';
+
+      document.getElementById('q-text').textContent = q.text;
+
+      // Render Options
+      const optsContainer = document.getElementById('options-container');
+      optsContainer.innerHTML = '';
+
+      q.options.forEach((optText, idx) => {
+        const btn = document.createElement('button');
+        const isSelected = userAns === idx;
+        const isCorrect = q.answer === idx;
+
+        let btnClass = 'bg-white border-slate-200 text-slate-800 hover:border-indigo-400 hover:bg-indigo-50/40';
+        let badgeClass = 'bg-slate-100 text-slate-700';
+
+        if (showGrades && isAnswered) {
+          if (isCorrect) {
+            btnClass = 'bg-emerald-50 border-emerald-500 text-emerald-950 font-bold';
+            badgeClass = 'bg-emerald-600 text-white';
+          } else if (isSelected && !isCorrect) {
+            btnClass = 'bg-rose-50 border-rose-500 text-rose-950 font-bold';
+            badgeClass = 'bg-rose-600 text-white';
+          } else {
+            btnClass = 'bg-white border-slate-200 text-slate-400 opacity-75';
+            badgeClass = 'bg-slate-100 text-slate-400';
+          }
+        } else if (!showGrades && isSelected) {
+          btnClass = 'bg-indigo-50 border-indigo-600 text-indigo-950 font-bold';
+          badgeClass = 'bg-indigo-600 text-white';
+        }
+
+        btn.className = `option-btn w-full flex items-center gap-3 p-4 rounded-xl border-2 text-left text-sm sm:text-base ${btnClass}`;
+        btn.disabled = (state.mode === 'instant' && isAnswered) || (state.mode === 'exam' && state.examSubmitted);
+        btn.innerHTML = `
+          <span class="w-8 h-8 rounded-lg flex items-center justify-center font-bold text-sm shrink-0 uppercase ${badgeClass}">
+            ${LETTERS[idx]}
+          </span>
+          <span class="flex-1 leading-snug">${optText}</span>
+          ${showGrades && isAnswered && isCorrect ? '<span class="text-emerald-600 font-bold text-lg">✓</span>' : ''}
+          ${showGrades && isAnswered && isSelected && !isCorrect ? '<span class="text-rose-600 font-bold text-lg">✗</span>' : ''}
+        `;
+        btn.addEventListener('click', () => handleSelectOption(q.id, idx));
+        optsContainer.appendChild(btn);
+      });
+
+      // Feedback Box
+      const fb = document.getElementById('feedback-box');
+      if (showGrades && isAnswered) {
+        const correct = userAns === q.answer;
+        fb.classList.remove('hidden');
+        if (correct) {
+          fb.className = 'rounded-xl p-4 text-sm border bg-emerald-50 border-emerald-200 text-emerald-900';
+          document.getElementById('feedback-icon').textContent = '✅';
+          document.getElementById('feedback-title').textContent = 'إجابة صحيحة!';
+        } else {
+          fb.className = 'rounded-xl p-4 text-sm border bg-rose-50 border-rose-200 text-rose-900';
+          document.getElementById('feedback-icon').textContent = '❌';
+          document.getElementById('feedback-title').textContent =
+            `إجابة خاطئة — الإجابة الصحيحة: ${LETTERS[q.answer].toUpperCase()}. ${q.options[q.answer]}`;
+        }
+        document.getElementById('feedback-note').textContent = q.note;
+      } else {
+        fb.classList.add('hidden');
+      }
+
+      document.getElementById('btn-prev').disabled = state.currentIndex === 0;
+      document.getElementById('btn-next').disabled = state.currentIndex === list.length - 1;
+    }
+
+    function handleSelectOption(qId, optIdx) {
+      if (state.mode === 'instant' && state.answers[qId] !== undefined) return;
+      if (state.mode === 'exam' && state.examSubmitted) return;
+
+      state.answers[qId] = optIdx;
+      saveState();
+
+      // Confetti when finishing all 66 in instant mode with >= 80%
+      if (state.mode === 'instant' && Object.keys(state.answers).length === QUESTIONS.length) {
+        const correctCount = QUESTIONS.filter(q => state.answers[q.id] === q.answer).length;
+        if (correctCount / QUESTIONS.length >= 0.8 && typeof confetti === 'function') {
+          confetti({ particleCount: 90, spread: 70, origin: { y: 0.6 } });
+        }
+      }
+      render();
+    }
+
+    function shuffleArray(arr) {
+      const a = [...arr];
+      for (let i = a.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [a[i], a[j]] = [a[j], a[i]];
+      }
+      return a;
+    }
+
+    function resetQuiz() {
+      state.answers = {};
+      state.currentIndex = 0;
+      state.examSubmitted = false;
+      if (state.section === 'mistakes') state.section = 'all';
+      saveState();
+      render();
+      showToast('تمت إعادة بدء الاختبار');
+    }
+
+    // Event Listeners
+    document.querySelectorAll('.tab-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        state.section = btn.dataset.section;
+        state.currentIndex = 0;
+        saveState();
+        render();
+      });
+    });
+
+    document.getElementById('chapter-filter').addEventListener('change', (e) => {
+      state.chapter = e.target.value;
+      state.currentIndex = 0;
+      saveState();
+      render();
+    });
+
+    document.getElementById('mode-instant').addEventListener('click', () => {
+      state.mode = 'instant';
+      saveState();
+      render();
+    });
+
+    document.getElementById('mode-exam').addEventListener('click', () => {
+      state.mode = 'exam';
+      saveState();
+      render();
+    });
+
+    document.getElementById('btn-shuffle').addEventListener('click', () => {
+      state.order = shuffleArray(state.order);
+      state.currentIndex = 0;
+      saveState();
+      render();
+      showToast('تم خلط ترتيب الأسئلة 🔀');
+    });
+
+    document.getElementById('btn-finish-exam').addEventListener('click', () => {
+      state.examSubmitted = true;
+      saveState();
+      const correctCount = QUESTIONS.filter(q => state.answers[q.id] === q.answer).length;
+      if (correctCount / QUESTIONS.length >= 0.7 && typeof confetti === 'function') {
+        confetti({ particleCount: 90, spread: 70, origin: { y: 0.6 } });
+      }
+      render();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    });
+
+    document.getElementById('btn-toggle-grid').addEventListener('click', () => {
+      document.getElementById('navigator-panel').classList.toggle('hidden');
+    });
+
+    document.getElementById('btn-prev').addEventListener('click', () => {
+      if (state.currentIndex > 0) {
+        state.currentIndex--;
+        saveState();
+        render();
+      }
+    });
+
+    document.getElementById('btn-next').addEventListener('click', () => {
+      const list = getFilteredQuestions();
+      if (state.currentIndex < list.length - 1) {
+        state.currentIndex++;
+        saveState();
+        render();
+      }
+    });
+
+    document.getElementById('btn-reset').addEventListener('click', () => {
+      document.getElementById('reset-modal').classList.remove('hidden');
+    });
+
+    document.getElementById('btn-cancel-reset').addEventListener('click', () => {
+      document.getElementById('reset-modal').classList.add('hidden');
+    });
+
+    document.getElementById('btn-confirm-reset').addEventListener('click', () => {
+      document.getElementById('reset-modal').classList.add('hidden');
+      resetQuiz();
+    });
+
+    document.getElementById('btn-review-mistakes').addEventListener('click', () => {
+      state.section = 'mistakes';
+      state.chapter = 'all';
+      state.currentIndex = 0;
+      saveState();
+      render();
+    });
+
+    document.getElementById('btn-restart-from-result').addEventListener('click', () => {
+      resetQuiz();
+    });
+
+    document.getElementById('btn-back-to-all').addEventListener('click', () => {
+      state.section = 'all';
+      state.chapter = 'all';
+      state.currentIndex = 0;
+      saveState();
+      render();
+    });
+
+    // Keyboard shortcuts
+    document.addEventListener('keydown', (e) => {
+      if (['INPUT', 'SELECT', 'TEXTAREA'].includes(document.activeElement.tagName)) return;
+      if (!document.getElementById('reset-modal').classList.contains('hidden')) return;
+
+      const list = getFilteredQuestions();
+      if (list.length === 0) return;
+      const q = list[state.currentIndex];
+
+      if (e.key === 'ArrowLeft' || e.key === 'ArrowDown') {
+        if (state.currentIndex < list.length - 1) {
+          state.currentIndex++;
+          saveState();
+          render();
+        }
+      } else if (e.key === 'ArrowRight' || e.key === 'ArrowUp') {
+        if (state.currentIndex > 0) {
+          state.currentIndex--;
+          saveState();
+          render();
+        }
+      } else if (['1', '2', '3', '4'].includes(e.key)) {
+        const idx = Number(e.key) - 1;
+        if (idx < q.options.length) {
+          handleSelectOption(q.id, idx);
+        }
+      }
+    });
+
+    // Initial render
+    render();
+  </script>
+</body>
+</html>
